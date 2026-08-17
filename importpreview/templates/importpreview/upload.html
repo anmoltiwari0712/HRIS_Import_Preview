@@ -1,0 +1,35 @@
+{% extends "importpreview/base.html" %} 
+
+{% block content %} 
+
+  <p>Upload an HRIS CSV export to preview it before any data is written to the platform.</p> 
+
+  <form method="post" enctype="multipart/form-data"> 
+
+    {% csrf_token %} 
+
+    {{ form.csv_file.label_tag }}<br> 
+
+    {{ form.csv_file }} 
+
+    {% if form.csv_file.help_text %}<p><small>{{ form.csv_file.help_text }}</small></p>{% endif %} 
+
+    {% if form.csv_file.errors %} 
+
+      <ul class="errorlist"> 
+
+        {% for error in form.csv_file.errors %}<li>{{ error }}</li>{% endfor %} 
+
+      </ul> 
+
+    {% endif %} 
+
+    <button type="submit">Preview import</button> 
+
+  </form> 
+
+{% endblock %} 
+
+ 
+
+ 

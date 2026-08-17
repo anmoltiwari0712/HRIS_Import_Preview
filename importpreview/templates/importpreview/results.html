@@ -1,0 +1,145 @@
+{% extends "importpreview/base.html" %} 
+
+{% block content %} 
+
+  <p>Results for <strong>{{ filename }}</strong>. Nothing has been written to a database.</p> 
+
+ 
+
+  <div class="summary"> 
+
+    <div class="stat"><span class="num">{{ result.total_rows }}</span><span class="label">source rows</span></div> 
+
+    <div class="stat"><span class="num">{{ result.accepted_count }}</span><span class="label">employees accepted</span></div> 
+
+    <div class="stat"><span class="num">{{ result.errors|length }}</span><span class="label">row errors</span></div> 
+
+    <div class="stat"><span class="num">{{ result.roots|length }}</span><span class="label">root employees</span></div> 
+
+    <div class="stat"><span class="num">{{ result.manager_summary|length }}</span><span class="label">managers</span></div> 
+
+    <div class="stat"><span class="num">{{ result.cyclic_employees|length }}</span><span class="label">in a reporting cycle</span></div> 
+
+  </div> 
+
+ 
+
+  <h2>Row-level errors</h2> 
+
+  {% if result.errors %} 
+
+    <table class="errors"> 
+
+      <thead><tr><th>Row</th><th>Issue</th></tr></thead> 
+
+      <tbody> 
+
+        {% for error in result.errors %} 
+
+          <tr><td>{{ error.row_number }}</td><td class="msg">{{ error.message }}</td></tr> 
+
+        {% endfor %} 
+
+      </tbody> 
+
+    </table> 
+
+  {% else %} 
+
+    <p class="empty">No row-level errors found.</p> 
+
+  {% endif %} 
+
+ 
+
+  <h2>Root employees (no manager)</h2> 
+
+  {% if result.roots %} 
+
+    <table> 
+
+      <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th></tr></thead> 
+
+      <tbody> 
+
+        {% for emp in result.roots %} 
+
+          <tr><td>{{ emp.employee_id }}</td><td>{{ emp.employee_name }}</td><td>{{ emp.department }}</td></tr> 
+
+        {% endfor %} 
+
+      </tbody> 
+
+    </table> 
+
+  {% else %} 
+
+    <p class="empty">No root employees found.</p> 
+
+  {% endif %} 
+
+ 
+
+  <h2>Managers and direct-report counts</h2> 
+
+  {% if result.manager_summary %} 
+
+    <table> 
+
+      <thead><tr><th>Employee ID</th><th>Name</th><th>Direct reports</th></tr></thead> 
+
+      <tbody> 
+
+        {% for m in result.manager_summary %} 
+
+          <tr><td>{{ m.employee_id }}</td><td>{{ m.employee_name }}</td><td>{{ m.direct_report_count }}</td></tr> 
+
+        {% endfor %} 
+
+      </tbody> 
+
+    </table> 
+
+  {% else %} 
+
+    <p class="empty">No managers found.</p> 
+
+  {% endif %} 
+
+ 
+
+  <h2>Employees in a reporting cycle</h2> 
+
+  {% if result.cyclic_employees %} 
+
+    <table> 
+
+      <thead><tr><th>Employee ID</th><th>Name</th><th>Department</th></tr></thead> 
+
+      <tbody> 
+
+        {% for emp in result.cyclic_employees %} 
+
+          <tr><td>{{ emp.employee_id }}</td><td>{{ emp.employee_name }} <span class="cyclic-badge">cycle</span></td><td>{{ emp.department }}</td></tr> 
+
+        {% endfor %} 
+
+      </tbody> 
+
+    </table> 
+
+  {% else %} 
+
+    <p class="empty">No reporting cycles detected.</p> 
+
+  {% endif %} 
+
+ 
+
+  <a class="back" href="{% url 'importpreview:upload' %}">&larr; Upload another file</a> 
+
+{% endblock %} 
+
+ 
+
+ 
